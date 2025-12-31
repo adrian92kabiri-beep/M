@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 کلیک دیوانه</title>
+
+<style>
+body{
+    margin:0;
+    font-family:sans-serif;
+    background:radial-gradient(circle at top,#ff0080,#7928ca);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+}
+
+.game{
+    width:90%;
+    max-width:400px;
+    text-align:center;
+    padding:22px;
+    border-radius:20px;
+    background:rgba(0,0,0,0.3);
+    backdrop-filter:blur(8px);
+    box-shadow:0 0 40px rgba(255,0,128,0.4);
+}
+
+#clickBtn{
+    margin-top:20px;
+    width:100%;
+    height:140px;
+    font-size:28px;
+    border:none;
+    border-radius:18px;
+    background:linear-gradient(135deg,#00f260,#0575e6);
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+#clickBtn:active{
+    transform:scale(0.96);
+}
+
+.stats{
+    margin-top:15px;
+    font-size:18px;
+}
+
+button{
+    margin-top:10px;
+    padding:10px;
+    width:100%;
+    border:none;
+    border-radius:12px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.start{ background:#00f260;color:#000; }
+.reset{ background:#444;color:white; }
+</style>
+</head>
+<body>
+
+<div class="game">
+    <h2>🔥 کلیک دیوانه</h2>
+    <p>۱۰ ثانیه وقت داری، سریع لمس کن!</p>
+
+    <div class="stats">
+        ⏱ زمان: <span id="time">10</span>s |
+        🎯 امتیاز: <span id="score">0</span><br>
+        🏆 رکورد: <span id="best">0</span>
+    </div>
+
+    <button id="clickBtn" onclick="clickGame()" disabled>👆 لمس کن</button>
+
+    <button class="start" onclick="start()">▶ شروع</button>
+    <button class="reset" onclick="resetGame()">🔁 ریست</button>
+    <button onclick="share()">📤 اشتراک‌گذاری</button>
+</div>
+
+<script>
+let score = 0;
+let time = 10;
+let timer;
+let playing = false;
+let best = localStorage.getItem("clickBest") || 0;
+
+document.getElementById("best").innerText = best;
+
+function start(){
+    if(playing) return;
+    playing = true;
+    score = 0;
+    time = 10;
+    update();
+    document.getElementById("clickBtn").disabled = false;
+
+    timer = setInterval(()=>{
+        time--;
+        update();
+        if(time <= 0){
+            endGame();
+        }
+    },1000);
+}
+
+function clickGame(){
+    if(!playing) return;
+    score++;
+    update();
+}
+
+function endGame(){
+    playing = false;
+    clearInterval(timer);
+    document.getElementById("clickBtn").disabled = true;
+
+    if(score > best){
+        best = score;
+        localStorage.setItem("clickBest",best);
+    }
+    update();
+}
+
+function resetGame(){
+    score = 0;
+    time = 10;
+    playing = false;
+    clearInterval(timer);
+    update();
+    document.getElementById("clickBtn").disabled = true;
+}
+
+function update(){
+    document.getElementById("score").innerText = score;
+    document.getElementById("time").innerText = time;
+    document.getElementById("best").innerText = best;
+}
+
+function share(){
+    const text = `🔥 رکورد من در بازی کلیک دیوانه: ${best} کلیک در ۱۰ ثانیه`;
+    if(navigator.share){
+        navigator.share({text});
+    }else{
+        alert(text);
+    }
+}
+</script>
+
+</body>
+</html>
